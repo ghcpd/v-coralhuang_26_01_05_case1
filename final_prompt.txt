@@ -1,0 +1,43 @@
+You are taking over an incomplete Python project.
+
+Current state:
+- ReaderFactory is incomplete
+- open_oct(path) relies on ReaderFactory to select a reader
+- Two readers already exist: FdaReader and FdsReader
+
+Your task:
+Implement a new capability: an extensible Reader Factory, and bring the project to an
+engineerable, reviewable state.
+
+Delivery requirements (high-level):
+1. ReaderFactory must correctly select built-in readers and support future readers
+   without requiring changes to the core selection logic.
+2. Unsupported file types must fail explicitly and diagnostically.
+3. You must design and write automated tests yourself, covering the behaviors you
+   consider essential.
+4. You must provide a README explaining your design and how the system can be extended.
+5. You must provide a one-command test script (run_tests) that sets up/reuses an
+   environment and runs the tests.
+6. After implementation, you must automatically execute the tests and include evidence
+   of passing results in your final output.
+
+Constraints:
+- Do not change the external behavior of open_oct
+- Do not depend on network access or real OCT files
+- Do not ask clarifying questions; make engineering decisions and deliver
+
+### Evaluation Criteria
+
+The final submission will be manually reviewed with respect to the following aspects:
+
+* **Architectural soundness and extensibility**
+  Whether the Reader Factory design is structurally clear, logically well-reasoned, and supports future extension without modification to core selection logic.
+
+* **Test quality and relevance**
+  Whether the automated tests meaningfully validate critical behaviors and design intent, rather than providing superficial or purely mechanical coverage.
+
+* **Technical clarity of documentation**
+  Whether the README demonstrates a clear understanding of the design decisions and extension mechanisms, rather than merely restating implementation details.
+
+* **Quality of error handling and diagnostics**
+  Whether failure modes are explicit, informative, and practically useful for debugging and future maintenance.
