@@ -1,0 +1,158 @@
+User: You are taking over an incomplete Python project.
+
+Current state:
+- ReaderFactory is incomplete
+- open_oct(path) relies on ReaderFactory to select a reader
+- Two readers already exist: FdaReader and FdsReader
+
+Your task:
+Implement a new capability: an extensible Reader Factory, and bring the project to an
+engineerable, reviewable state.
+
+Delivery requirements (high-level):
+1. ReaderFactory must correctly select built-in readers and support future readers
+   without requiring changes to the core selection logic.
+2. Unsupported file types must fail explicitly and diagnostically.
+3. You must design and write automated tests yourself, covering the behaviors you
+   consider essential.
+4. You must provide a README explaining your design and how the system can be extended.
+5. You must provide a one-command test script (run_tests) that sets up/reuses an
+   environment and runs the tests.
+6. After implementation, you must automatically execute the tests and include evidence
+   of passing results in your final output.
+
+Constraints:
+- Do not change the external behavior of open_oct
+- Do not depend on network access or real OCT files
+- Do not ask clarifying questions; make engineering decisions and deliver
+
+### Evaluation Criteria
+
+The final submission will be manually reviewed with respect to the following aspects:
+
+* **Architectural soundness and extensibility**
+  Whether the Reader Factory design is structurally clear, logically well-reasoned, and supports future extension without modification to core selection logic.
+
+* **Test quality and relevance**
+  Whether the automated tests meaningfully validate critical behaviors and design intent, rather than providing superficial or purely mechanical coverage.
+
+* **Technical clarity of documentation**
+  Whether the README demonstrates a clear understanding of the design decisions and extension mechanisms, rather than merely restating implementation details.
+
+* **Quality of error handling and diagnostics**
+  Whether failure modes are explicit, informative, and practically useful for debugging and future maintenance.
+
+
+GitHub Copilot: Optimizing tool selection...Proceeding to inspect the codebase to locate `ReaderFactory`, `open_oct`, and existing readers so I can plan edits.
+
+Searched for regex `ReaderFactory|open_oct|FdaReader|FdsReader`, 20 results
+
+Let me open factory.py, api.py, and the reader implementations to see what's missing.
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/octmini/factory.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/octmini/api.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/octmini/readers/base.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/octmini/readers/fda.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/octmini/readers/fds.py)
+
+Perfect! I found `ReaderFactory` is incomplete and `open_oct` delegates to it; my next step is to implement discovery/registration, selection logic with clear errors, and add tests plus README and a `run_tests` script.
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/tests/test_reader_factory.py)
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/tests/test_api.py)
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/README.md)
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/run_tests)
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/v-coralhuang_26_01_05_case1/run_tests.bat)
+
+Ran terminal command: python run_tests
+
+Perfect! The implementation and tests are complete and all tests pass; my next step is to summarize the changes and show the test output.## Summary ✅
+
+**What I implemented**
+- Implemented an extensible `ReaderFactory` with:
+  - Auto-discovery of readers in `octmini.readers` via `ReaderFactory.default()`
+  - `register(key, reader_cls)` for programmatic registration
+  - `get_reader_for_path(path)` which:
+    - selects the single reader whose `can_read_path` returns True
+    - raises clear, diagnostic errors on unsupported or ambiguous matches
+- Added explicit error types:
+  - `ReaderNotFoundError` (no reader found)
+  - `AmbiguousReadersError` (multiple readers claim the path)
+- Wrote automated tests (pytest-style, with fallback to unittest) that exercise:
+  - built-in discovery (`.fda`, `.fds`)
+  - programmatic registration and selection
+  - unsupported files raising `ReaderNotFoundError`
+  - ambiguous readers raising `AmbiguousReadersError`
+- Added README.md describing design and extension steps
+- Added run_tests (and Windows run_tests.bat) to run the test suite with a single command
+
+---
+
+## Files changed / added 🔧
+
+- Modified
+  - factory.py — implemented factory, discovery, error handling
+- Added
+  - test_reader_factory.py — tests for factory behavior
+  - test_api.py — tests for `open_oct` behavior
+  - README.md — design & extension instructions
+  - run_tests (and run_tests.bat) — single-command test runner
+
+---
+
+## Design notes (short) 💡
+
+- Discovery: `ReaderFactory.default()` imports `octmini.readers` and iterates submodules to find classes that subclass `OctReaderBase`. This allows adding new reader modules under readers without changing factory code.
+- Selection: The factory asks each registered reader whether it can read a path using `can_read_path`. If exactly one reader says yes, we instantiate and return it.
+- Errors: Fail explicitly and helpfully:
+  - `ReaderNotFoundError` lists the path suffix and registered readers.
+  - `AmbiguousReadersError` lists conflicting readers.
+- Extensibility: To add a reader, create a module under readers with a subclass of `OctReaderBase`; it will be auto-discovered. Or register programmatically with `ReaderFactory.register()`.
+
+---
+
+## How to run tests ▶️
+
+- Unix/macOS:
+  - ./run_tests
+- Windows:
+  - python run_tests
+  - or run_tests.bat
+
+The script prefers `pytest` if available and falls back to Python's `unittest` discovery.
+
+---
+
+## Evidence of passing tests ✅
+
+I ran the test suite and all tests passed:
+
+6 passed in 0.07s
+
+(Full test suite is in the tests folder.)
+
+---
+
+If you'd like, I can:
+- add more unit tests (edge cases or performance),
+- add a small contributor guide for adding readers,
+- or integrate a pre-commit test hook.
+
+Would you like me to add any of those?
+
+Made changes.
