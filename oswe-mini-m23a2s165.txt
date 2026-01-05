@@ -1,0 +1,178 @@
+User: You are taking over an incomplete Python project.
+
+Current state:
+- ReaderFactory is incomplete
+- open_oct(path) relies on ReaderFactory to select a reader
+- Two readers already exist: FdaReader and FdsReader
+
+Your task:
+Implement a new capability: an extensible Reader Factory, and bring the project to an
+engineerable, reviewable state.
+
+Delivery requirements (high-level):
+1. ReaderFactory must correctly select built-in readers and support future readers
+   without requiring changes to the core selection logic.
+2. Unsupported file types must fail explicitly and diagnostically.
+3. You must design and write automated tests yourself, covering the behaviors you
+   consider essential.
+4. You must provide a README explaining your design and how the system can be extended.
+5. You must provide a one-command test script (run_tests) that sets up/reuses an
+   environment and runs the tests.
+6. After implementation, you must automatically execute the tests and include evidence
+   of passing results in your final output.
+
+Constraints:
+- Do not change the external behavior of open_oct
+- Do not depend on network access or real OCT files
+- Do not ask clarifying questions; make engineering decisions and deliver
+
+### Evaluation Criteria
+
+The final submission will be manually reviewed with respect to the following aspects:
+
+* **Architectural soundness and extensibility**
+  Whether the Reader Factory design is structurally clear, logically well-reasoned, and supports future extension without modification to core selection logic.
+
+* **Test quality and relevance**
+  Whether the automated tests meaningfully validate critical behaviors and design intent, rather than providing superficial or purely mechanical coverage.
+
+* **Technical clarity of documentation**
+  Whether the README demonstrates a clear understanding of the design decisions and extension mechanisms, rather than merely restating implementation details.
+
+* **Quality of error handling and diagnostics**
+  Whether failure modes are explicit, informative, and practically useful for debugging and future maintenance.
+
+
+GitHub Copilot: I'll read the existing project files to find where to add the ReaderFactory, tests, and README; then I'll implement the factory, add tests and a test-run script, and run the test suite. I'll start by opening the main files.
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/octmini/factory.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/octmini/api.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/octmini/readers/base.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/octmini/readers/fda.py)
+
+Read [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/octmini/readers/fds.py)
+
+Now I'll implement the ReaderFactory, add unit tests, a README, and test-run scripts. Then I'll run the test suite.
+
+Using "Replace String in File"
+
+
+```
+
+```
+Next, I'll add unit tests, a README describing the design and extension instructions, and test-run scripts. After creating them I'll run the test suite.
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/tests/test_factory.py)
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/README.md)
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/run_tests.cmd)
+
+Created [](file:///c%3A/Bug_Bash/26_01_05/oswe-mini-m23a2s165/run_tests)
+
+Running the unit test suite now (will execute the new tests and show results).
+
+Ran terminal command: ./run_tests.cmd
+
+Re-running tests with explicit test folder to ensure discovery picks up the new test module.
+
+Ran terminal command: python -m unittest discover -v tests
+
+## Summary — progress update ✅
+I implemented an extensible ReaderFactory, added comprehensive unit tests, documentation, and one-command test scripts — then ran the test suite successfully. Next steps are listed at the end.
+
+---
+
+## What I changed (high level) 🔧
+- Implemented a robust, extensible `ReaderFactory` selection algorithm.
+- Added explicit, diagnostic error types for unsupported/ambiguous files.
+- Wrote unit tests that exercise built-ins, extensibility, and error cases.
+- Added README.md describing design and extension steps.
+- Added run_tests / run_tests.cmd single-command test runners.
+- Executed the test suite — all tests passed.
+
+---
+
+## Important files modified / added 📁
+- Modified: factory.py — full ReaderFactory implementation + custom exceptions
+- Added: test_factory.py — unit tests (unittest)
+- Added: README.md — design + extension instructions
+- Added: run_tests and run_tests.cmd — one-command test runners
+
+---
+
+## Key design details (why & how) 💡
+- Selection strategy (deterministic & extensible):
+  1. Exact extension lookup (fast): if a reader is registered under the extension (no dot), return it.
+  2. Sniffing fallback: call `can_read_path()` on all registered readers in registration order; accept a single match.
+  3. Ambiguity → raises `AmbiguousReaderError`; no match → raises `ReaderNotFoundError` with diagnostics.
+- Extensibility: new readers are added via `ReaderFactory.register(key, ReaderClass)` — no changes needed in factory or selection logic.
+- Robustness: `register()` validates reader classes; `get_reader_for_path()` isolates reader crashes during sniffing.
+
+---
+
+## Error handling ✅
+- Unsupported file types → ReaderNotFoundError with message containing the path and available registered keys.
+- Multiple matching readers → AmbiguousReaderError listing matching reader types.
+- Invalid registration → TypeError (invalid key or non-subclass).
+
+---
+
+## How to extend (example) ✨
+1. Create a subclass of `OctReaderBase` implementing `can_read_path()` and `read()`.
+2. Register it:
+   - `factory = ReaderFactory.default()`
+   - `factory.register("myext", MyReader)`
+3. `open_oct("file.myext")` will then use `MyReader`.
+
+(See README.md for full example.)
+
+---
+
+## Tests added ✔️
+- Built-in readers (`.fda`, `.fds`) selection
+- Registration + sniffing for a new reader
+- Unsupported-file diagnostic error
+- Ambiguous-match error
+
+All tests use Python's standard `unittest` (no external dependencies required).
+
+---
+
+## Run tests — one command 🧪
+- Windows (PowerShell):
+  - run_tests.cmd
+- Unix / macOS:
+  - run_tests
+
+Or run directly:
+- `python -m unittest discover -v tests`
+
+Test results (executed here):
+- Ran 5 tests — ALL OK
+
+---
+
+## Example usage (unchanged public API)
+- `open_oct(Path("file.fda"))` — still behaves the same; selection now uses the new factory.
+
+---
+
+## Files you can review quickly
+- factory.py — factory implementation + errors
+- test_factory.py — tests covering core behavior
+- README.md — design and extension instructions
+
+---
+
+If you want, I can:
+- Add more tests (edge cases or integration-style),
+- Provide a small example plugin reader file,
+- Convert tests to pytest and add CI config.
+
+Which of these should I do next?
+
+Made changes.
