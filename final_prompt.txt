@@ -20,6 +20,8 @@ Delivery requirements (high-level):
    environment and runs the tests.
 6. After implementation, you must automatically execute the tests and include evidence
    of passing results in your final output.
+7. Add a .gitignore file to ignore virtual environment directories (venv, .venv, etc.)
+   and standard Python artifacts.
 
 Constraints:
 - Do not change the external behavior of open_oct
