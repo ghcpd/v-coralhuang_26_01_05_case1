@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Create/reuse a local venv, install dev deps, and run pytest."""
+from __future__ import annotations
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+VENV = ROOT / ".venv"
+PYTEST = "pytest"
+
+def run(cmd, **kw):
+    print(f"> {' '.join(cmd)}")
+    subprocess.check_call(cmd, **kw)
+
+def main():
+    python = sys.executable
+    if not VENV.exists():
+        print("Creating virtualenv at .venv")
+        run([python, "-m", "venv", str(VENV)])
+    # venv python
+    if os.name == "nt":
+        vpy = VENV / "Scripts" / "python.exe"
+        vpip = VENV / "Scripts" / "pip.exe"
+        vpytest = VENV / "Scripts" / "pytest.exe"
+    else:
+        vpy = VENV / "bin" / "python"
+        vpip = VENV / "bin" / "pip"
+        vpytest = VENV / "bin" / "pytest"
+
+    # ensure pytest is installed
+    run([str(vpip), "install", "-q", "pytest"]) 
+
+    # run tests
+    run([str(vpytest), "-q"]) 
+
+if __name__ == "__main__":
+    main()

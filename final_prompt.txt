@@ -20,13 +20,14 @@ Delivery requirements (high-level):
    environment and runs the tests.
 6. After implementation, you must automatically execute the tests and include evidence
    of passing results in your final output.
+7. Add a .gitignore file to ignore venv and common Python build artifacts.
 
 Constraints:
 - Do not change the external behavior of open_oct
 - Do not depend on network access or real OCT files
 - Do not ask clarifying questions; make engineering decisions and deliver
 
-### Evaluation Criteria
+Evaluation Criteria:
 
 The final submission will be manually reviewed with respect to the following aspects:
 
